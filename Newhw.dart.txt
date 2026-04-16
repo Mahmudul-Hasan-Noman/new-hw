@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SecondaryNumbersPage(),
+    );
+  }
+}
+
+class SecondaryNumbersPage extends StatefulWidget {
+  @override
+  State<SecondaryNumbersPage> createState() => _SecondaryNumbersPageState();
+}
+
+class _SecondaryNumbersPageState extends State<SecondaryNumbersPage> {
+  List<Map<String, String>> numbers = [
+    {
+      "number": "+1 (555) 987-6543",
+      "type": "Home • Added 2mo ago"
+    },
+    {
+      "number": "+44 20 7123 4567",
+      "type": "Work • Unverified"
+    }
+  ];
+
+  void onCall(String number) {
+    print("Calling $number");
+  }
+
+  void onDelete(String number) {
+    setState(() {
+      numbers.removeWhere((item) => item["number"] == number);
+    });
+  }
+
+  void onEdit(String oldNumber) {
+    TextEditingController controller =
+        TextEditingController(text: oldNumber);
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text("Edit Number"),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            hintText: "Enter new number",
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() {
+                int index = numbers.indexWhere(
+                    (item) => item["number"] == oldNumber);
+
+                if (index != -1) {
+                  numbers[index]["number"] = controller.text;
+                }
+              });
+              Navigator.pop(context);
+            },
+            child: Text("Save"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildCircleButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(50),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.2),
+            shape: BoxShape.circle,
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(10),
+            child: Icon(
+              icon,
+              color: color,
+              size: 20,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Color(0xFF0B1A1E),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                "Secondary Numbers",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            Expanded(
+              child: ListView.builder(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                itemCount: numbers.length,
+                itemBuilder: (context, index) {
+                  final item = numbers[index];
+
+                  return Container(
+                    margin: EdgeInsets.only(bottom: 16),
+                    padding: EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Color(0xFF12292E),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    child: Row(
+                      children: [
+                        buildCircleButton(
+                          icon: Icons.call,
+                          color: Colors.tealAccent,
+                          onTap: () => onCall(item["number"]!),
+                        ),
+
+                        SizedBox(width: 16),
+
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item["number"]!,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(height: 6),
+                              Text(
+                                item["type"]!,
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        buildCircleButton(
+                          icon: Icons.edit,
+                          color: Colors.white70,
+                          onTap: () => onEdit(item["number"]!),
+                        ),
+
+                        SizedBox(width: 10),
+
+                        buildCircleButton(
+                          icon: Icons.delete,
+                          color: Colors.redAccent,
+                          onTap: () => onDelete(item["number"]!),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
